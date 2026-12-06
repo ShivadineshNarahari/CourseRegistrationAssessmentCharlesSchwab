@@ -1,0 +1,12 @@
+{
+  "name": "course-registration-waitlist",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A bounded, in-memory course enrollment and FIFO waitlist service",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "demo": "node src/demo.js"
+  },
+  "engines": { "node": ">=20" }
+}
