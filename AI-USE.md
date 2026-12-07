@@ -2,36 +2,40 @@
 
 ## Tool and scope
 
-OpenAI Codex was used as an engineering assistant in this chat. No credentials or secrets were included in prompts.
+OpenAI Codex was used as an engineering assistant for this bounded course-registration feature. No credentials or secrets were included in prompts.
 
-## Prompt used
+## Prompts used
 
-The user asked: “I need to complete mentioned task and share the github link (This for an interview screening round)” and supplied the assessment requirements. The task required one offering's enrollment, drop, FIFO waitlist promotion, focused tests, a design specification, an AI-use record, and setup/run instructions.
+The work was guided by the task request and scope requirements below. Wording is condensed for readability while preserving the requested behavior.
+
+1. **Implement the feature:** “Implement a project for Course Registration with following features: enrollment, dropping, and FIFO waitlist promotion. A learner may enroll only once. When the course is full, eligible learners join the waitlist. If a seat opens, promote the earliest eligible learner. Apply the prerequisite and eligibility policy consistently. Duplicate requests must not create duplicate records, and invalid requests or duplicate drops must return clear results without corrupting enrollment, capacity, or waitlist state.”
+
+2. **Keep the implementation within scope:** “We don't require a front end for this project. We need a code that can be run for the scoped feature and automated tests.”
 
 ## AI contribution and review
 
-Codex helped decompose the task, implement the bounded Node.js service and tests, and draft the design and run documentation. The workspace contained no starter project or separate rubric scorecard, so the assessment's in-memory fallback was used.
+Codex helped decompose the task, implement the bounded Node.js service and tests, and draft the design and run documentation. No starter project was available, so the assessment's in-memory fallback was used.
 
-The implementation uses one required prerequisite. Eligibility is checked when enrolling and rechecked on promotion. If a waitlisted learner has become ineligible, the learner is removed and skipped so the earliest currently eligible learner can take the seat. This policy is documented and tested. The single-process, synchronous approach was accepted for the fallback; persistent storage, cross-process locking, a frontend, and unrelated registration features were kept out of scope.
+The implementation uses one required prerequisite. Eligibility is checked during enrollment and checked again on promotion. If a waitlisted learner has become ineligible, the learner is removed and skipped so the earliest currently eligible learner can take the seat. This policy is documented and tested. The synchronous, single-process approach was used for the fallback; persistent storage, cross-process locking, a frontend, and unrelated registration features were kept out of scope.
 
-The implementation was reviewed against capacity, uniqueness, eligibility, FIFO, and no-mutation-on-failure invariants. The queue test updates a learner's prerequisite status before a drop to verify promotion uses current eligibility.
+The capacity, uniqueness, eligibility, FIFO, and no-mutation-on-failure invariants were reviewed. The test for a newly ineligible queue entry verifies that promotion uses current eligibility. The result was checked with the local test suite and demo.
 
 ## Files informed
 
 - src/enrollment-service.js: enrollment and drop state transitions.
 - test/enrollment-service.test.js: focused acceptance and edge-case tests.
-- DESIGN.md: boundary, assumptions, invariants, and tradeoffs.
+- DESIGN.md: service boundary, assumptions, invariants, and tradeoffs.
 - README.md: setup and run instructions.
 
 ## Verification evidence
 
 Environment: Node.js v24.22.0.
 
-- npm test: 10 passed, 0 failed. Coverage includes capacity, full-course waitlisting, duplicates, FIFO promotion, prerequisite failure, a newly ineligible queue entry, invalid input, repeated and invalid drops, configuration validation, and scheduled callers within one process.
+- npm test: 10 passed, 0 failed. Coverage includes capacity, full-course waitlisting, duplicates, FIFO promotion, prerequisite failure, a newly ineligible queue entry, invalid requests, repeated and invalid drops, configuration validation, and scheduled callers within one process.
 - npm run demo: completed the enroll, waitlist, drop, and promotion flow; the second learner ended enrolled and the waitlist was empty.
-- The public GitHub repository was checked after upload to confirm the expected documentation, service, demo, and test paths are present.
+- The public GitHub repository was checked after upload to confirm the documentation, service, demo, and test files are present.
 
-The concurrency check demonstrates this synchronous single-process model only; it does not establish correctness across multiple processes. Tests were run locally with Node.js; no CI workflow is included.
+The concurrency test reflects this synchronous, single-process model; it does not establish correctness across multiple processes. Tests were run locally with Node.js. No CI workflow is included.
 
 ## Limitations
 
